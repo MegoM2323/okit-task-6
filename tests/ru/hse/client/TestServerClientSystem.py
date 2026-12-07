@@ -25,21 +25,21 @@ def _wait_for_server(timeout_s: float = 12.0) -> None:
 
 class TestServerClientSystem:
     @pytest.fixture(scope="module", autouse=True)
-    def server_for_tests(self):
+    def server_for_tests(self, tmp_path_factory):
         server_url = os.getenv("SERVER_URL")
         if server_url:
             yield "external-server"
             return
 
         project_root = Path(__file__).resolve().parents[4]
-        server_dir = project_root / "server"
-        jar_path = server_dir / "HomeTask04Java.jar"
+        jar_path = project_root / "server" / "HomeTask04Java.jar"
+        database_dir = tmp_path_factory.mktemp("java-server")
 
         java = which("java")
         if java is None:
             raise RuntimeError("The system tests require Java 17 or later")
         with Popen(
-            [java, "-jar", jar_path.name], cwd=server_dir, stdin=PIPE, text=True
+            [java, "-jar", str(jar_path)], cwd=database_dir, stdin=PIPE, text=True
         ) as process:
             try:
                 _wait_for_server()
@@ -63,9 +63,8 @@ class TestServerClientSystem:
 
         # assert
         assert account is not None
-        assert account.active_session
-
-        self.client.logout(account)
+        assert type(account.active_session) is int
+        assert self.client.logout(account) is True
 
     def test_client_login_success(self):
         # arrange
@@ -78,6 +77,5 @@ class TestServerClientSystem:
 
         # assert
         assert account is not None
-        assert account.active_session
-
-        self.client.logout(account)
+        assert type(account.active_session) is int
+        assert self.client.logout(account) is True

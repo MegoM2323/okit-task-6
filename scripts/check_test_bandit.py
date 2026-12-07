@@ -33,7 +33,7 @@ def main():
     # and the system test's fixed Java process. New findings must be reviewed.
     expected = Counter(
         {
-            ("TestServerClientSystem.py", "B101", ""): 4,
+            ("TestServerClientSystem.py", "B101", ""): 6,
             ("TestServerClientSystem.py", "B404", ""): 1,
             ("TestServerClientSystem.py", "B603", ""): 1,
             ("TestServerlessAccountManagerAuth.py", "B101", ""): 61,
@@ -78,7 +78,8 @@ def main():
                 return 1
             if (
                 rule == "B603"
-                and '[java, "-jar", jar_path.name]' not in finding["code"]
+                and '[java, "-jar", str(jar_path)], cwd=database_dir, stdin=PIPE, text=True'
+                not in finding["code"]
             ):
                 print(f"Unexpected subprocess call: {finding}", file=sys.stderr)
                 return 1

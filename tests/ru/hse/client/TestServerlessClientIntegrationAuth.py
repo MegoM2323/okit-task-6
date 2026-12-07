@@ -189,11 +189,11 @@ class TestServerlessClientIntegrationAuth:
             exc.response.code == OperationResponse.NOT_LOGGED
         ), "not logged logout causes non NOT LOGGER return code"
 
-    def test_client_logout_logged_success(self):
+    @pytest.mark.parametrize("session_id", [0, 1])
+    def test_client_logout_logged_success(self, session_id):
         # arrange
         correct_login = "someLogin"
         correct_password = "somePassword"
-        session_id = 1
 
         # record
         self.auth_source.login.return_value = OperationResponse(
