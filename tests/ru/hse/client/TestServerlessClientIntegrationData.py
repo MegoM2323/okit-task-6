@@ -33,11 +33,9 @@ class TestServerlessClientIntegrationData:
         a = client.login(correct_login, correct_password)
 
         # act
-        ret_balance = Client.get_balance(
-            a
-        )  # сохраняем оригинальное имя метода getBalance в camelCase как есть
+        ret_balance = Client.get_balance(a)
 
-        # assert (сохраняем оригинальный текст)
+        # assert
         assert start_balance == ret_balance, "Start balance not equal to expected one"
 
     def test_client_get_balance_local_not_logged_exceptions(self):
@@ -63,16 +61,12 @@ class TestServerlessClientIntegrationData:
         a = client.login(correct_login, correct_password)
         client.logout(a)
 
-        # act & assert (сохраняем оригинальный текст с Java-шаблонами)
+        # act & assert
         with pytest.raises(OperationException) as excinfo:
-            Client.get_balance(
-                a
-            ), "Exception not thrown for getBalance after some server code(" + OperationResponse.code_to_error_message(
-                OperationResponse.NOT_LOGGED
-            ) + ")"
+            Client.get_balance(a)
         exc = excinfo.value
 
-        # assert (сохраняем оригинальный текст)
+        # assert
         assert (
             exc.response is not None
         ), "Exception responce is null during incorrect getBalance"
@@ -107,19 +101,13 @@ class TestServerlessClientIntegrationData:
         client = Client(self.auth_source, self.data_source)
         a = client.login(correct_login, correct_password)
 
-        # act & assert (сохраняем оригинальный текст с Java-шаблонами и параметризацию)
+        # act & assert
         with pytest.raises(OperationException) as excinfo:
-            Client.get_balance(
-                a
-            ), "Exception not thrown for getBalance after some server code(" + OperationResponse.code_to_error_message(
-                exception_code
-            ) + ")"
+            Client.get_balance(a)
         exc = excinfo.value
 
-        # assert (сохраняем оригинальный текст)
-        error_message = OperationResponse.code_to_error_message(
-            exception_code
-        )  # сохраняем оригинальное имя метода codeToErrorMessage как есть
+        # assert
+        error_message = OperationResponse.code_to_error_message(exception_code)
         assert (
             exc.response is not None
         ), f"Exception responce is null during exceptio({error_message}) on getBalance"
@@ -210,11 +198,7 @@ class TestServerlessClientIntegrationData:
 
         # act
         with pytest.raises(OperationException) as excinfo:
-            client.deposit(
-                a, delta_correct_deposit
-            ), "Exception not thrown for deposit after some server code(" + OperationResponse.code_to_error_message(
-                OperationResponse.NOT_LOGGED
-            ) + ")"
+            client.deposit(a, delta_correct_deposit)
         exc = excinfo.value
 
         # assert
@@ -295,9 +279,7 @@ class TestServerlessClientIntegrationData:
 
         # act
         with pytest.raises(OperationException) as excinfo:
-            Client.deposit(
-                a, delta_correct_deposit
-            ), f"Exception not thrown for deposit after some server code({OperationResponse.code_to_error_message(exception_code)})"
+            Client.deposit(a, delta_correct_deposit)
 
         exc = excinfo.value
         # assert
@@ -364,7 +346,7 @@ class TestServerlessClientIntegrationData:
         )
         self.data_source.withdraw.return_value = OperationResponse(
             OperationResponse.NO_MONEY, initial_balance
-        )  # Предполагаем метод "withdrawal" вместо "withdraw"
+        )
 
         # arrange_2
         client = Client(self.auth_source, self.data_source)
@@ -449,7 +431,7 @@ class TestServerlessClientIntegrationData:
         # act
         ret_balance = Client.get_balance(account)
 
-        # assert (сохранён оригинальный assert-текст)
+        # assert
         assert ret_balance == (
             delta_deposit - delta_withdraw
         ), "getBalance after correct withdraw not equal to expected one"
@@ -479,18 +461,16 @@ class TestServerlessClientIntegrationData:
 
         # act
         with pytest.raises(OperationException) as excinfo:
-            Client.withdraw(
-                account, delta_withdraw
-            ), f"Exception not thrown for withdraw after some server code({OperationResponse.code_to_error_message(OperationResponse.NOT_LOGGED)})"
+            Client.withdraw(account, delta_withdraw)
         exc = excinfo.value
 
         # assert
         assert (
             exc.response is not None
-        ), 'Exception responce is null after exception("+OperationResponse.codeToErrorMessage(OperationResponse.NOT_LOGGED)+") for withdraw'
+        ), "Missing error response for a withdrawal after logout"
         assert (
             exc.response.code == OperationResponse.NOT_LOGGED
-        ), 'Exception code is not relevant to server answer after exception("+OperationResponse.codeToErrorMessage(OperationResponse.NOT_LOGGED)+") for withdraw'
+        ), "Expected NOT_LOGGED for a withdrawal after logout"
 
     def test_withdraw_not_logged_get_balance(self):
         # arrange
@@ -560,9 +540,7 @@ class TestServerlessClientIntegrationData:
 
         # act
         with pytest.raises(OperationException) as excinfo:
-            Client.withdraw(
-                a, delta_correct_withdraw
-            ), f"Exception not thrown for deposit after some server code({OperationResponse.code_to_error_message(exception_code)})"
+            Client.withdraw(a, delta_correct_withdraw)
         exc = excinfo.value
 
         # assert

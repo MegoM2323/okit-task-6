@@ -61,9 +61,7 @@ class TestServerlessClientIntegrationAuth:
 
         # act
         with pytest.raises(OperationException) as excinfo:
-            client.login(
-                correct_login, correct_password
-            )  # , f"Exception not thrown after some server code({OperationResponse.code_to_error_message(exception_code)})"
+            client.login(correct_login, correct_password)
 
         # assert
         assert (
@@ -118,19 +116,14 @@ class TestServerlessClientIntegrationAuth:
 
         # act
         with pytest.raises(OperationException) as excinfo:
-            client.login(
-                correct_login, correct_password
-            ), "Exception not thrown for login after some server code(" + OperationResponse.code_to_error_message(
-                OperationResponse.ALREADY_LOGGED
-            ) + ")"
+            client.login(correct_login, correct_password)
 
         # assert
         exc = excinfo.value
         assert (
             exc.response.code == OperationResponse.ALREADY_LOGGED
-        ), "Logout failed after succeed local login"
+        ), "Expected ALREADY_LOGGED on the second login"
 
-    # clientLogoutNotLoggedRemote
     def test_client_logout_not_logged_remote(self):
         # arrange
         correct_login = "someLogin"
@@ -164,14 +157,14 @@ class TestServerlessClientIntegrationAuth:
         ), "server returned not logged logout causes null response"
         assert (
             exc.response.code == OperationResponse.NOT_LOGGED
-        ), "server returned not logged logout causes non NOT LOGGER return code"
+        ), "server returned not logged logout causes non NOT_LOGGED return code"
 
     def test_client_logout_not_logged_local(self):
         # arrange
         correct_login = "someLogin"
         session_id = 1
         client = Client(self.auth_source, self.data_source)
-        a = Account(correct_login)  # white box :(
+        a = Account(correct_login)
         a.active_session = session_id
         a.init_data_storage(self.data_source)
 
@@ -187,7 +180,7 @@ class TestServerlessClientIntegrationAuth:
         assert exc.response is not None, "not logged logout causes null response"
         assert (
             exc.response.code == OperationResponse.NOT_LOGGED
-        ), "not logged logout causes non NOT LOGGER return code"
+        ), "not logged logout causes non NOT_LOGGED return code"
 
     @pytest.mark.parametrize("session_id", [0, 1])
     def test_client_logout_logged_success(self, session_id):
@@ -238,15 +231,11 @@ class TestServerlessClientIntegrationAuth:
 
         # act
         with pytest.raises(OperationException) as exc_info:
-            client.logout(
-                a
-            ), f"Exception not thrown for logout after some server code({OperationResponse.code_to_error_message(exception_code)})"
+            client.logout(a)
 
         # assert
         exc = exc_info.value
-        assert (
-            exc.response is not None
-        ), "Exception responce object is null after incorrect login"
+        assert exc.response is not None, "Missing error response after a failed logout"
         assert (
             exc.response.code == exception_code
         ), "Exception code is not relevant to server answer"
@@ -284,4 +273,4 @@ class TestServerlessClientIntegrationAuth:
         assert exc.response is not None, "second attempt logout causes null response"
         assert (
             exc.response.code == OperationResponse.NOT_LOGGED
-        ), "second attempt logout causes non NOT LOGGER return code"
+        ), "second attempt logout causes non NOT_LOGGED return code"

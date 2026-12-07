@@ -45,9 +45,7 @@ class TestServerlessAccountModuleData:
 
         # arrange_2
         account = Account(correct_login)
-        account.init_data_storage(
-            self.data_source
-        )  # Метод инициализации dataSource, возможно другой название
+        account.init_data_storage(self.data_source)
         account.active_session = correct_session
 
         # act
@@ -68,7 +66,6 @@ class TestServerlessAccountModuleData:
             response.body, delta_correct, rel_tol=1e-3
         ), "Returned balance after correct deposit is not equal to value added by deposit"
 
-    # Для параметраризованных тестов:
     @pytest.mark.parametrize(
         "exception_code",
         [
@@ -112,7 +109,7 @@ class TestServerlessAccountModuleData:
         correct_session = 1
         delta_withdraw = 100.0
         account = Account(correct_login)
-        account.active_session = correct_session  # Здесь может быть ошибка, если session не инициализирована корректно
+        account.active_session = correct_session
 
         # act
         response = account.withdraw(delta_withdraw)
@@ -120,13 +117,13 @@ class TestServerlessAccountModuleData:
         # assert
         assert (
             response is not None
-        ), "Response is not null for withdraw on not connected account"
+        ), "Withdrawal on a disconnected account returned no response"
         assert (
             response.code == OperationResponse.CONNECTION_ERROR
         ), "Response code is not connection error for not connected account and withdraw call"
         assert (
             response.body is None
-        ), "Response code is not null for withdraw on not connected account"
+        ), "Expected an empty response body for a withdrawal on a disconnected account"
 
     def test_withdraw_no_money(self):
         # arrange
@@ -193,7 +190,7 @@ class TestServerlessAccountModuleData:
         ), "Response data is null when it needs to be not-null for correct withdraw"
         assert isinstance(
             response.body, float
-        ), "Response data type is not Double as expected for correct withdraw"
+        ), "Expected a float balance after a successful withdrawal"
         assert math.isclose(
             response.body, delta_correct_deposit - delta_correct_withdraw, rel_tol=1e-3
         ), "Withdraw result is not equal to deposit-withdraw for correct withdraw"
@@ -250,7 +247,7 @@ class TestServerlessAccountModuleData:
         ), "Response is null for getBalance on not connected account"
         assert (
             response.code == OperationResponse.CONNECTION_ERROR
-        ), "Expected CONNECTION_ERROR but got Connection error in getBalance test"
+        ), "Expected CONNECTION_ERROR when reading the balance of a disconnected account"
         assert (
             response.body is None
         ), "Response data body should be None when no dataSource initialized"

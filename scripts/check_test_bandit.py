@@ -1,10 +1,39 @@
 """Run Bandit without filters and verify the documented test-only findings."""
 
+import ast
 from collections import Counter
 import json
 from pathlib import Path
 import subprocess
 import sys
+
+
+def is_expected_subprocess_finding(path, finding):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if getattr(node, "lineno", None) != finding["line_range"][0]:
+            continue
+        if finding["test_id"] == "B404" and isinstance(node, ast.ImportFrom):
+            return (
+                node.module == "subprocess"
+                and node.level == 0
+                and {alias.name for alias in node.names}
+                == {"PIPE", "Popen", "TimeoutExpired"}
+                and all(alias.asname in (None, alias.name) for alias in node.names)
+            )
+        if finding["test_id"] == "B603" and isinstance(node, ast.Call):
+            keywords = {keyword.arg: keyword.value for keyword in node.keywords}
+            shell = keywords.get("shell", ast.Constant(value=False))
+            return (
+                isinstance(node.func, ast.Name)
+                and node.func.id == "Popen"
+                and len(node.args) == 1
+                and ast.unparse(node.args[0]) == "[java, '-jar', str(jar_path)]"
+                and set(keywords) <= {"cwd", "stdin", "text", "shell"}
+                and isinstance(shell, ast.Constant)
+                and shell.value is False
+            )
+    return False
 
 
 def main():
@@ -53,6 +82,13 @@ def main():
     )
     for (filename, rule), count in sorted(summary.items()):
         print(f"{filename} | {rule} | {count}")
+    print("\nFull list of findings:")
+    for finding in report["results"]:
+        print(
+            f'{finding["filename"]}:{finding["line_number"]} '
+            f'{finding["test_id"]} {finding["issue_text"]}'
+        )
+    print()
     for finding in report["results"]:
         path = Path(finding["filename"])
         rule = finding["test_id"]
@@ -70,18 +106,10 @@ def main():
                 return 1
             value = message[len(prefix) : -1]
         elif rule in {"B101", "B404", "B603"} and confidence == "HIGH":
-            if (
-                rule == "B404"
-                and "from subprocess import PIPE, Popen, TimeoutExpired"
-                not in finding["code"]
+            if rule in {"B404", "B603"} and not is_expected_subprocess_finding(
+                path, finding
             ):
-                return 1
-            if (
-                rule == "B603"
-                and '[java, "-jar", str(jar_path)], cwd=database_dir, stdin=PIPE, text=True'
-                not in finding["code"]
-            ):
-                print(f"Unexpected subprocess call: {finding}", file=sys.stderr)
+                print(f"Unexpected subprocess finding: {finding}", file=sys.stderr)
                 return 1
         else:
             print(f"Unexpected finding: {path}, {rule}", file=sys.stderr)

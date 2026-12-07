@@ -40,7 +40,7 @@ class TestServerlessAccountManagerAuth:
     def test_call_login_invalid_credentials(self):
         # arrange
         correct_login = "user"
-        incorrect_password = "wrongPassword"  # Исправлено: должно отличаться от корректного пароля в коде Java (в оригинале оба были somePassword)
+        incorrect_password = "wrongPassword"
 
         # record
         self.auth_source.login.return_value = OperationResponse(
@@ -137,7 +137,6 @@ class TestServerlessAccountManagerAuth:
             exceptions[-1] if exceptions else None
         )  # Последний exception после повторного вызова login
 
-        # Asserts аналогичны предыдущему тесту с поправкой на локальный кеш:
         assert (
             account is None
         ), "Account is not null after already logged state from local cache for login"
@@ -146,15 +145,14 @@ class TestServerlessAccountManagerAuth:
         ), "AccountManager contains 0 or >1 errors after already logged state from local cache for login"
         assert isinstance(
             exc, OperationException
-        ), "Response is null after already logged state from local cache for login"
+        ), "Expected an OperationException for a second local login"
         assert (
             exc.response.body == correct_session
-        ), "Response body is equal to already logged session after already logged state from local cache for login"
+        ), "Expected the response body to contain the active session"
         assert (
             exc.response.code == OperationResponse.ALREADY_LOGGED
         ), "Response code is not ALREADY LOGGED after already logged state from local cache for login"
 
-    # here
     def test_logout_success(self):
         # arrange
         correct_login = "user"
@@ -218,7 +216,7 @@ class TestServerlessAccountManagerAuth:
         ), "Response is null for not_logged code from remote server during logout"
         assert (
             exc.response.body is None
-        ), "Response body is null for NOT LOGGED not_logged code from remote server during logout"
+        ), "Expected an empty body when the server rejects logout with NOT_LOGGED"
         assert (
             exc.response.code == OperationResponse.NOT_LOGGED
         ), "Response code is not NOT LOGGED not_logged code from remote server during logout"
@@ -331,9 +329,7 @@ class TestServerlessAccountManagerAuth:
 
         # act
         account = account_manager.login(None, "password")
-        exceptions = (
-            account_manager.get_exceptions()
-        )  # Предполагаем метод get_exceptions() вместо Java-коллекции
+        exceptions = account_manager.get_exceptions()
         exc = exceptions[0] if exceptions else None
 
         # Assert
@@ -423,7 +419,7 @@ class TestServerlessAccountManagerAuth:
         # arrange_2
         account_manager = AccountManager(self.auth_source, self.data_source)
         account = account_manager.login(correct_login, correct_password)
-        account.active_session = incorrect_session  # assuming activeSession is named as active_session in Python
+        account.active_session = incorrect_session
 
         # act
         logout_result = account_manager.logout(account)
