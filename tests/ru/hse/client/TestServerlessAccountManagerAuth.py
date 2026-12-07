@@ -13,6 +13,19 @@ class TestServerlessAccountManagerAuth:
         self.data_source = mock.create_autospec(IAccountDataSource)
         self.auth_source = mock.create_autospec(IAuthorizationSource)
 
+    @pytest.mark.parametrize("operation", ["login", "register"])
+    @pytest.mark.parametrize("session", [False, True])
+    def test_rejects_boolean_session(self, operation, session):
+        manager = AccountManager(self.auth_source, self.data_source)
+        reply = OperationResponse(OperationResponse.SUCCEED, session)
+        getattr(self.auth_source, operation).return_value = reply
+
+        assert getattr(manager, operation)("user", "password") is None
+        assert "user" not in manager.active_accounts
+        (error,) = manager.get_exceptions()
+        assert error.response.code == OperationResponse.INCORRECT_RESPONSE
+        assert error.response.body is reply
+
     def test_login_success(self):
         # arrange
         correct_login = "user"

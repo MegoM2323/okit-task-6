@@ -66,7 +66,7 @@ class AccountManager:
         return None
 
     def _account_response(self, login, response, allowed_errors):
-        if response.code == R.SUCCEED and isinstance(response.body, int):
+        if response.code == R.SUCCEED and type(response.body) is int:
             account = Account(login)
             account.active_session = response.body
             account.init_data_storage(self.server_accounts_data)

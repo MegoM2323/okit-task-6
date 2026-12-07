@@ -65,7 +65,7 @@ def main():
             ("TestServerClientSystem.py", "B101", ""): 6,
             ("TestServerClientSystem.py", "B404", ""): 1,
             ("TestServerClientSystem.py", "B603", ""): 1,
-            ("TestServerlessAccountManagerAuth.py", "B101", ""): 61,
+            ("TestServerlessAccountManagerAuth.py", "B101", ""): 65,
             ("TestServerlessAccountManagerAuth.py", "B105", "somePassword"): 7,
             ("TestServerlessAccountManagerAuth.py", "B105", "wrongPassword"): 1,
             ("TestServerlessAccountModuleData.py", "B101", ""): 37,
